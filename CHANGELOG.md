@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [v1.10.5] - 2026-12-04
+
+### Documentation
+
+- one session writes the code (62dc3bc)
+
 ## [v1.10.4] - 2026-11-28
 
 ### Fixed
@@ -1545,3 +1551,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 [v1.10.2]: https://github.com/markwharton/plankit/compare/v1.10.1...v1.10.2
 [v1.10.3]: https://github.com/markwharton/plankit/compare/v1.10.2...v1.10.3
 [v1.10.4]: https://github.com/markwharton/plankit/compare/v1.10.3...v1.10.4
+[v1.10.5]: https://github.com/markwharton/plankit/compare/v1.10.4...v1.10.5
