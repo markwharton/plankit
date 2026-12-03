@@ -224,6 +224,22 @@ description files and drew the definition as a map, on 24 November
   them is open. Candidate principle: Reference, through "a need is met
   in one place".
 
+  Evidence from another repository, on 2 December 2026: the certificate
+  import the lab's example follows modelled its upload flows in TLA+,
+  with two uploads and one certificate number, checked by a model
+  checker in its test suite. The model found an error the system's
+  history had not: the upload flow checks whether a number is already
+  filed and then saves, and up to four uploads ran at once, so two
+  uploads carrying one number could both pass the check before either
+  saved. The second replaced the first's file, and both were reported
+  as succeeded. The fix runs that flow one upload at a time, and a
+  break in the model that allows the overlap must fail. The engine in
+  `lab/engine` lists "Play two runs at once, or anything else about
+  time" among what it does not do, and the lab's certificate import
+  designs do not reach this case. The model holds only the invariants
+  written into it, which came from earlier incidents; the engine asks
+  about cases nobody listed.
+
 From the session that sorted what `definition/pk.json` leaves in words,
 on 25 November 2026.
 
