@@ -145,7 +145,7 @@ that changes the work, measures nothing.
   program that never runs. Check: no test replaces production code
   outside the inputs the system declares.
 - **Each worker writes only what it owns.** Its outputs are named
-  before the work starts: files for an agent, records for a flow.
+  before the work starts: files for a session, records for a flow.
   Ownership comes from the system's own record of who wrote what,
   never from what the input says about itself. A write that would
   replace something existing is an explicit replace by its owner,
@@ -160,8 +160,18 @@ that changes the work, measures nothing.
   already meets it and uses that. Two ways of meeting one need drift
   apart, and a hold on one does not hold the other. New code for a
   need already met is the owner's decision, shown beside the existing
-  code. Check: the inputs of each parallel piece exist before it
-  starts; a second way of meeting a need is caught only in review.
+  code. Check: the inputs of each parallel flow or script exist before
+  it starts; a second way of meeting a need is caught only in review.
+- **One session writes the code.** An agent knows the work only
+  through its brief. It does not have the plan's reasons or the
+  session's history, so it fills each gap with its own defaults, and
+  nothing in a brief makes it follow the plan. Agents writing at the
+  same time each write their own version of what they share, and the
+  copies pass every check. Agents research, review and search. Work
+  too large for one session becomes plans done one after another. A
+  flow or a script does only what its definition says, so flows and
+  scripts can run in parallel. Check: each agent's brief says it edits
+  no files.
 - **Every worker has a defined refusal.** Stopping and reporting is a
   valid result. A worker without one, facing a standard it cannot
   meet, changes the test, writes its own copy, or reports done. Check:
