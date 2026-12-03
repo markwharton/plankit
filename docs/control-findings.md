@@ -116,6 +116,37 @@ From the session that built `control view`, on 24 November 2026.
   Reference, through "where none exists, write the definition first and
   compare with that", and Chokepoints.
 
+From the session that changed craft's Agents standards for plankit
+v1.10.5, on 4 December 2026.
+
+- **Agents writing at the same time do not follow the lead's design.**
+  craft's Agents standards assumed several agents writing code at once
+  and tried to make that manageable: shared code written before the
+  briefs, a stop at each agent's file boundary, a list of what each
+  added, the lead reading the code before accepting it. In the
+  developer's experience the design was never followed. Each agent
+  knew the work only through its brief, filled the gaps with its own
+  defaults, and wrote its own version of what the agents shared, so
+  each parallel run ended in duplicated code and drift. The lead read
+  the code after it was written, so it could redo the work but not
+  refuse it. craft now says one session writes the code, and agents
+  research, review and search. Candidate principles: Separation (one
+  worker does not write another's) and Reference (the Drift section's
+  "one worker held its whole reference").
+- **A rule added to the standard without a plan.** The same session
+  added "One session writes the code" to Separation directly, in commit
+  `c1b5e0f`, with no finding and no plan, and the owner kept it. The
+  commit also changed "files for an agent" to "files for a session" in
+  "Each worker writes only what it owns", and "each parallel piece" to
+  "each parallel flow or script" in the check of "A need is met in one
+  place". The plan that takes this finding compares the rule with the
+  principles: Drift, Separation's opening, and "A need is met in one
+  place", which names an agent as a worker that does not know what is
+  there, already say most of it, so it may be a case of Separation. A
+  sentence of the rule that named no hold, "A flow or a script does
+  only what its definition says, so flows and scripts can run in
+  parallel", was removed the same day.
+
 ## The checker
 
 - **The description is the work, and nothing holds it to the code.** The
