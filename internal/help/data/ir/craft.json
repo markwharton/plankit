@@ -248,12 +248,12 @@
             "inlines": [
               {
                 "type": "text",
-                "text": "Write shared code before briefing any agent.",
+                "text": "One session writes the code.",
                 "strong": true
               },
               {
                 "type": "text",
-                "text": " Write the code that more than one agent's work will use, and one finished example of the work each agent will do. Agents working at the same time do not know what the others are writing. When shared code is missing, each agent writes its own version, and the versions differ. Check: the shared code and the example exist before the first brief."
+                "text": " An agent knows the work only through its brief. It does not have the plan's reasons or the session's history, so it fills each gap with its own defaults, and nothing in a brief makes it follow the plan. Agents writing at the same time each write their own version of what they share, and the copies pass every check. Agents research, review and search. Work too large for one session becomes plans done one after another. Check: each brief says the agent edits no files."
               }
             ]
           }
@@ -264,12 +264,12 @@
             "inlines": [
               {
                 "type": "text",
-                "text": "Tell each agent to stop and report when it needs a change outside its files, or a decision its brief does not cover.",
+                "text": "Give a reviewing agent the plan and the change under review, and no verdict.",
                 "strong": true
               },
               {
                 "type": "text",
-                "text": " An agent that is not told this writes its own copy inside its files, or makes the decision itself. Both are faults: the copy passes every check and leaves the code with two versions, and the decision is made where the lead does not see it. Check: the brief states the rule."
+                "text": " An agent handed a conclusion tends to return it confirmed. Check: the brief names the plan and the change (a commit, a branch or the working tree) and states no verdict."
               }
             ]
           }
@@ -280,28 +280,12 @@
             "inlines": [
               {
                 "type": "text",
-                "text": "Ask each agent to list what it added.",
+                "text": "Confirm what an agent reports before acting on it.",
                 "strong": true
               },
               {
                 "type": "text",
-                "text": " The report names every helper, table and constant the agent created, and every place its work differs from the example. Without the list, a second copy of a helper goes unnoticed. Check: the list is in the report."
-              }
-            ]
-          }
-        ],
-        [
-          {
-            "type": "para",
-            "inlines": [
-              {
-                "type": "text",
-                "text": "Read an agent's code before accepting it.",
-                "strong": true
-              },
-              {
-                "type": "text",
-                "text": " Read where it meets the shared code and where it meets another agent's code. Search for a second version of each thing the report lists. Passing checks do not show duplication. Check: none automated; caught only in review."
+                "text": " Its mistakes read with the same confidence as its findings. Check: a read or a command in the session confirms each claim that drives a change."
               }
             ]
           }
