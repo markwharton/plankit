@@ -168,10 +168,8 @@ that changes the work, measures nothing.
   nothing in a brief makes it follow the plan. Agents writing at the
   same time each write their own version of what they share, and the
   copies pass every check. Agents research, review and search. Work
-  too large for one session becomes plans done one after another. A
-  flow or a script does only what its definition says, so flows and
-  scripts can run in parallel. Check: each agent's brief says it edits
-  no files.
+  too large for one session becomes plans done one after another.
+  Check: each agent's brief says it edits no files.
 - **Every worker has a defined refusal.** Stopping and reporting is a
   valid result. A worker without one, facing a standard it cannot
   meet, changes the test, writes its own copy, or reports done. Check:
