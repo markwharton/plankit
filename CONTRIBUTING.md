@@ -13,7 +13,7 @@ make dist       # cross-compile every shim target into bin/
 ```
 
 CI runs `make test`, checks gofmt and docgen drift, and runs
-`claude plugin validate . --strict`. `make docs` rewrites the
+`claude plugin validate .`. `make docs` rewrites the
 generated regions in `skills/` (each command's Flags section, the
 overview's universal flags, the Settings sections) from the command
 list and the settings table, then compiles the pages. A change to a skill or to a command's flags must be committed
@@ -112,7 +112,7 @@ Publishing prerequisites, once per repository:
 
 Pre-release checklist:
 
-- `make test` green and `claude plugin validate . --strict` clean.
+- `make test` green and `claude plugin validate .` passing.
 - `make build`, then in a scratch repository
   `claude --plugin-dir <this checkout>`: `/plankit:status` answers,
   and a `git commit` on a protected branch is blocked.

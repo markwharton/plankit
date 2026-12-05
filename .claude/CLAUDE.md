@@ -53,7 +53,7 @@ go test -run TestName ./internal/<pkg>   # single test
   and preserve through `"${CLAUDE_PLUGIN_ROOT}"/bin/pk`. `bin/` holds the
   committed shims; the per-platform binaries next to them are release
   assets, gitignored.
-- `claude plugin validate . --strict` must pass (marketplace run).
+- `claude plugin validate .` must pass (marketplace run).
 
 ### Design
 

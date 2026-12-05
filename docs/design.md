@@ -232,7 +232,7 @@ asks at both.
   release, with `version`, `date`, and `title` frontmatter. plankit.com
   renders the notes whose tag exists.
 - `site/`: the layout, stylesheet, and redirects for plankit.com.
-- `.github/workflows/`: `ci.yml` (tests, drift checks, strict
+- `.github/workflows/`: `ci.yml` (tests, drift checks, plugin
   validation, site build), `release.yml` (tag to release assets and
   the `plugin` branch the plugin directory tracks), `site.yml` (build
   and deploy).
@@ -253,7 +253,7 @@ description (`TestHookSkillsNameEveryDial`). The code blocks in this
 file match their sources.
 
 CI adds the drift checks: gofmt, the committed docgen output, and
-`claude plugin validate . --strict`. What no test covers, review
+`claude plugin validate .`. What no test covers, review
 does: whether a sentence is still true, and whether a layer imports
 one above it.
 

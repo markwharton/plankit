@@ -35,5 +35,8 @@ jobs:
       # job has a read-only token and no secrets.
       - name: Install Claude Code CLI
         run: npm install -g @anthropic-ai/claude-code
-      - name: Validate marketplace and plugin (strict)
-        run: claude plugin validate . --strict
+      # Run without --strict: an error fails the job and a warning is
+      # printed. The validator warns about what other hosts refuse,
+      # such as the files in bin/, which Claude Code loads.
+      - name: Validate marketplace and plugin
+        run: claude plugin validate .
