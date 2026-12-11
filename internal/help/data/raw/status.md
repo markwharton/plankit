@@ -31,6 +31,14 @@ The guard line ends with the protected branches, or `no protected
 branches` when `guard.branches` is empty: then no branch is guarded
 against mutation, while the push guard still applies on every branch.
 
+A key in `.pk.json` that this version of pk does not know is ignored,
+and the report ends with a note naming each one: it is a newer
+version's key, or a misspelling. JSON carries them as `unknownKeys`.
+
+```
+Note: .pk.json: this pk ignores keys it does not know: guard.brnaches (a newer pk's keys, or misspellings)
+```
+
 ## Usage
 
 ```bash

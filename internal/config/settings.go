@@ -92,7 +92,7 @@ func SettingsFor(section string) []Setting {
 
 // LoadRule is the sentence every Settings section ends with: what the
 // loader does with a wrong key or value.
-const LoadRule = "A value outside these fails the whole file when it loads, with a message naming the key: `pk` commands exit 2, and each hook reports the message and takes no action until it is fixed. An absent key means its default. A key this version of pk does not know is ignored, so a file that sets a newer version's key still loads. `pk status` reads the file back and reports the first problem."
+const LoadRule = "A value outside these fails the whole file when it loads, with a message naming the key: `pk` commands exit 2, and each hook reports the message and takes no action until it is fixed. An absent key means its default. A key this version of pk does not know is ignored, so a file that sets a newer version's key still loads; `pk status` names each one, so a misspelt key is seen. `pk status` also reads the file back and reports the first problem."
 
 func boolText(b bool) string {
 	if b {

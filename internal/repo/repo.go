@@ -308,6 +308,7 @@ type state struct {
 	Pending    string   `json:"pendingPlan,omitempty"`
 	LatestTag  string   `json:"latestTag,omitempty"`
 	OriginTag  string   `json:"originLatestTag,omitempty"`
+	Unknown    []string `json:"unknownKeys,omitempty"`
 }
 
 // originLatestTag is the latest release tag origin advertises, or ""
@@ -341,6 +342,11 @@ func runStatus(ctx *cli.Context) error {
 		s.Guarded = cfg.Guard.Branches
 		s.Release = cfg.Release.Branch
 		s.Flow = cfg.Release.Flow()
+		// The keys the load ignored. Nothing fails on one; the report
+		// names them, so a misspelt key is seen.
+		if s.Unknown, err = config.UnknownKeys(root); err != nil {
+			return cli.Statef("%v", err)
+		}
 		// The settings file is checked with the policy: a file that does
 		// not parse is a problem in every mode, before any report.
 		settings, err := readSettings(root)
@@ -454,6 +460,9 @@ func runStatus(ctx *cli.Context) error {
 	line("tag", tag)
 	if ctx.Quiet {
 		return nil
+	}
+	if len(s.Unknown) > 0 {
+		msg.Notef(ctx.Stderr, "%s: this pk ignores keys it does not know: %s (a newer pk's keys, or misspellings)", config.FileName, strings.Join(s.Unknown, ", "))
 	}
 	// Readiness: a repository that stopped partway through the bootstrap
 	// names its own next step.

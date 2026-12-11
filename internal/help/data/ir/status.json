@@ -157,6 +157,35 @@
       ]
     },
     {
+      "type": "para",
+      "inlines": [
+        {
+          "type": "text",
+          "text": "A key in "
+        },
+        {
+          "type": "code",
+          "text": ".pk.json"
+        },
+        {
+          "type": "text",
+          "text": " that this version of pk does not know is ignored, and the report ends with a note naming each one: it is a newer version's key, or a misspelling. JSON carries them as "
+        },
+        {
+          "type": "code",
+          "text": "unknownKeys"
+        },
+        {
+          "type": "text",
+          "text": "."
+        }
+      ]
+    },
+    {
+      "type": "codeblock",
+      "text": "Note: .pk.json: this pk ignores keys it does not know: guard.brnaches (a newer pk's keys, or misspellings)\n"
+    },
+    {
       "type": "heading",
       "level": 2,
       "id": "usage",

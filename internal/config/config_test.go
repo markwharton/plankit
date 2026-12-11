@@ -184,3 +184,25 @@ func TestWrittenConfigIsSorted(t *testing.T) {
 		t.Fatalf("trailing tokens: %v", err)
 	}
 }
+
+// UnknownKeys names what Load ignores, at every level, and nothing it
+// reads.
+func TestUnknownKeysNamesWhatLoadIgnores(t *testing.T) {
+	dir := t.TempDir()
+	write(t, dir, `{"$schema": "x", "changelog": {"links": "relative", "types": [{"type": "feat", "section": "Added"}, {"type": "fix", "section": "Fixed", "colour": "red"}]}, "guard": {"brnaches": ["main"], "mode": "ask"}, "later": {"x": 1}}`)
+	got, err := UnknownKeys(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "changelog.types[1].colour guard.brnaches later"; strings.Join(got, " ") != want {
+		t.Fatalf("UnknownKeys = %v, want %s", got, want)
+	}
+	if _, err := Load(dir); err != nil {
+		t.Fatalf("the same file must load: %v", err)
+	}
+
+	write(t, dir, `{"guard": {"branches": ["main"]}, "release": {"branch": "main", "hooks": {"prePush": "true"}}}`)
+	if got, _ := UnknownKeys(dir); len(got) != 0 {
+		t.Fatalf("a file of known keys gave %v", got)
+	}
+}

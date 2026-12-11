@@ -1047,3 +1047,41 @@ func TestStatusReportsAGitStatusThatFails(t *testing.T) {
 		t.Fatalf("code=%d out=%q errw=%q", code, out, errw)
 	}
 }
+
+// pk status names the keys the policy file's load ignored, in the text
+// report's notes and in the JSON, and says nothing when there are none.
+func TestStatusNamesKeysItDoesNotKnow(t *testing.T) {
+	dir := scratch(t, true)
+	if code, _, errw := run(t, "init", "--project-dir", dir); code != cli.ExitOK {
+		t.Fatalf("init exit %d: %s", code, errw)
+	}
+	if _, _, errw := run(t, "status", "--project-dir", dir); strings.Contains(errw, "does not know") {
+		t.Fatalf("init's own file has no unknown key:\n%s", errw)
+	}
+	data, err := os.ReadFile(config.Path(dir))
+	if err != nil {
+		t.Fatal(err)
+	}
+	misspelt := strings.Replace(string(data), `"branches"`, `"brnaches"`, 1)
+	if err := os.WriteFile(config.Path(dir), []byte(misspelt), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errw := run(t, "status", "--project-dir", dir)
+	if code != cli.ExitOK || !strings.Contains(out, "no protected branches") {
+		t.Fatalf("exit %d, report:\n%s", code, out)
+	}
+	if want := "Note: .pk.json: this pk ignores keys it does not know: guard.brnaches (a newer pk's keys, or misspellings)\n"; !strings.Contains(errw, want) {
+		t.Fatalf("note missing:\n%s", errw)
+	}
+	if _, _, quiet := run(t, "status", "--project-dir", dir, "--quiet"); strings.Contains(quiet, "does not know") {
+		t.Fatalf("--quiet still notes:\n%s", quiet)
+	}
+	_, out, _ = run(t, "status", "--project-dir", dir, "--format", "json")
+	var s map[string]any
+	if err := json.Unmarshal([]byte(out), &s); err != nil {
+		t.Fatalf("json: %v in %q", err, out)
+	}
+	if keys, _ := s["unknownKeys"].([]any); len(keys) != 1 || keys[0] != "guard.brnaches" {
+		t.Fatalf("unknownKeys = %v", s["unknownKeys"])
+	}
+}

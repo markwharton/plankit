@@ -16,6 +16,8 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"reflect"
+	"sort"
 	"strings"
 )
 
@@ -268,6 +270,60 @@ func Load(root string) (*PkConfig, error) {
 		return nil, fmt.Errorf("%s: %w", FileName, err)
 	}
 	return &cfg, nil
+}
+
+// UnknownKeys returns the keys in root/.pk.json that this build does
+// not know, as sorted dotted paths (guard.later, changelog.types[0].x):
+// the keys Load ignores. Each is a newer pk's key or a misspelling, and
+// pk status names them so a misspelling has somewhere to show. The
+// known keys are the structs' json tags, read here as Load reads them.
+func UnknownKeys(root string) ([]string, error) {
+	data, err := os.ReadFile(Path(root))
+	if err != nil {
+		return nil, fmt.Errorf("reading %s: %w", FileName, err)
+	}
+	var raw any
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return nil, fmt.Errorf("parsing %s: %w", FileName, err)
+	}
+	var out []string
+	unknownKeys(raw, reflect.TypeOf(PkConfig{}), "", &out)
+	sort.Strings(out)
+	return out, nil
+}
+
+// unknownKeys walks a decoded value beside the type Load decodes it
+// into and collects each object key the type has no field for. A value
+// of the wrong shape is left to Load, which names it.
+func unknownKeys(v any, t reflect.Type, at string, out *[]string) {
+	switch t.Kind() {
+	case reflect.Struct:
+		obj, ok := v.(map[string]any)
+		if !ok {
+			return
+		}
+		fields := map[string]reflect.Type{}
+		for i := 0; i < t.NumField(); i++ {
+			name, _, _ := strings.Cut(t.Field(i).Tag.Get("json"), ",")
+			fields[name] = t.Field(i).Type
+		}
+		prefix := at
+		if prefix != "" {
+			prefix += "."
+		}
+		for k, child := range obj {
+			if ft, known := fields[k]; known {
+				unknownKeys(child, ft, prefix+k, out)
+			} else {
+				*out = append(*out, prefix+k)
+			}
+		}
+	case reflect.Slice:
+		items, _ := v.([]any)
+		for i, item := range items {
+			unknownKeys(item, t.Elem(), fmt.Sprintf("%s[%d]", at, i), out)
+		}
+	}
 }
 
 // Validate checks mode enums, the changelog type table, the version

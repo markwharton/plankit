@@ -423,7 +423,7 @@
         },
         {
           "type": "text",
-          "text": " commands exit 2, and each hook reports the message and takes no action until it is fixed. An absent key means its default. A key this version of pk does not know is ignored, so a file that sets a newer version's key still loads. "
+          "text": " commands exit 2, and each hook reports the message and takes no action until it is fixed. An absent key means its default. A key this version of pk does not know is ignored, so a file that sets a newer version's key still loads; "
         },
         {
           "type": "code",
@@ -431,7 +431,15 @@
         },
         {
           "type": "text",
-          "text": " reads the file back and reports the first problem."
+          "text": " names each one, so a misspelt key is seen. "
+        },
+        {
+          "type": "code",
+          "text": "pk status"
+        },
+        {
+          "type": "text",
+          "text": " also reads the file back and reports the first problem."
         }
       ]
     }

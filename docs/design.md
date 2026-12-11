@@ -139,8 +139,8 @@ type GuardConfig struct {
 ```
 
 A key the build does not know is ignored at load, so a file that sets
-a newer pk's key still loads; the schema marks it, so an editor shows
-a misspelt key. `Validate` names a bad
+a newer pk's key still loads. `pk status` names each such key and the
+schema marks it, so a misspelt key is seen. `Validate` names a bad
 value (`guard.breaking: "aks" is not one of [ask off]`). An absent key
 means its default, resolved through one `Resolved*` method per field,
 so the default lives in one place. Files pk owns are written whole
