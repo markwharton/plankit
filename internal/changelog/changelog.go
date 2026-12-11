@@ -305,12 +305,7 @@ func writeRelease(ctx *cli.Context, root string, cfg *fullConfig, latestTag, nex
 	}
 	updated := insertSection(string(existing), section)
 	if repoURL != "" {
-		// A compare needs two ends; the first release links its commits.
-		link := fmt.Sprintf("[%s]: %s/compare/%s...%s", nextTag, repoURL, latestTag, nextTag)
-		if latestTag == "" {
-			link = fmt.Sprintf("[%s]: %s/commits/%s", nextTag, repoURL, nextTag)
-		}
-		updated = appendRefLink(updated, link)
+		updated = appendRefLink(updated, fmt.Sprintf("[%s]: %s", nextTag, LinkTarget(repoURL, latestTag, nextTag)))
 	}
 	if err := writeFile(changelogPath, []byte(updated)); err != nil {
 		return fmt.Errorf("failed to write CHANGELOG.md: %v", err)
@@ -773,6 +768,17 @@ func insertSection(existing, section string) string {
 		existing += "\n"
 	}
 	return existing + "\n" + section
+}
+
+// LinkTarget returns the address a release's entry links to under
+// base: the compare from the previous tag to this one. A compare needs
+// two ends, so a first release, which has no previous tag, links its
+// tag's commits. Every link to a release is built here.
+func LinkTarget(base, prev, tag string) string {
+	if prev == "" {
+		return base + "/commits/" + tag
+	}
+	return base + "/compare/" + prev + "..." + tag
 }
 
 // appendRefLink appends a reference link definition: single newline when
