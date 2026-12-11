@@ -515,3 +515,22 @@ func TestABranchThatCannotBeReadIsReported(t *testing.T) {
 		t.Fatalf("code=%d out=%q errw=%q", code, out.String(), errw.String())
 	}
 }
+
+// A policy file that sets a key this build does not know still guards:
+// the hook acts on the keys it reads.
+func TestAnUnknownPolicyKeyDoesNotStopTheGuard(t *testing.T) {
+	dir := scratch(t, "block", "block")
+	data, err := os.ReadFile(config.Path(dir))
+	if err != nil {
+		t.Fatal(err)
+	}
+	withLater := strings.Replace(string(data), `"guard": {`, `"guard": {"later": "x",`, 1)
+	withLater = strings.Replace(withLater, `{`, `{"later": {"x": 1},`, 1)
+	if err := os.WriteFile(config.Path(dir), []byte(withLater), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out, errw := runGuard(t, dir, "git push origin main")
+	if !strings.Contains(out, `"deny"`) || errw != "" {
+		t.Fatalf("out = %s\nstderr = %s", out, errw)
+	}
+}

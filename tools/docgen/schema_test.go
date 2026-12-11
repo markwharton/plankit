@@ -57,7 +57,7 @@ func TestSchemaCarriesEveryTableKeyAndRefusesUnknowns(t *testing.T) {
 	}
 	for _, sec := range config.Sections() {
 		if p := lookup(schema, sec); p == nil || p["additionalProperties"] != false {
-			t.Errorf("%s: object must refuse unknown keys", sec)
+			t.Errorf("%s: object must mark unknown keys, so an editor shows a misspelt one", sec)
 		}
 	}
 	row, _ := lookup(schema, "changelog.types")["items"].(map[string]any)

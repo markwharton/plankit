@@ -86,8 +86,9 @@ go test -run TestName ./internal/<pkg>   # single test
 ### Configuration
 
 - `.pk.json` is the project config; top-level keys map to commands
-  (`guard`, `preserve`, `changelog`, `release`). Strict decode: unknown
-  keys are named and refused.
+  (`guard`, `preserve`, `changelog`, `release`). A value outside a
+  key's allowed values fails the file by name; a key the build does
+  not know is ignored, so a file written for a newer pk still loads.
 - `changelog.versionFiles` stamps JSON version fields (this repo stamps
   `.claude-plugin/plugin.json`). `changelog.hooks` (`postVersion`,
   `preCommit`) and `release.hooks` (`preRelease`, `prePush`) receive

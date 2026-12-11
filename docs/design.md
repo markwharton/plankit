@@ -138,7 +138,9 @@ type GuardConfig struct {
 }
 ```
 
-Unknown keys are refused by name at load. `Validate` names a bad
+A key the build does not know is ignored at load, so a file that sets
+a newer pk's key still loads; the schema marks it, so an editor shows
+a misspelt key. `Validate` names a bad
 value (`guard.breaking: "aks" is not one of [ask off]`). An absent key
 means its default, resolved through one `Resolved*` method per field,
 so the default lives in one place. Files pk owns are written whole
@@ -319,7 +321,8 @@ carries the Settings block on the next `make docs`, and docgen fails
 if that page does not exist. Read the fields where the decisions are
 made.
 
-**A file format.** Define the struct. Refuse unknown keys. Validate at
+**A file format.** Define the struct. Ignore a key the build does not
+know, so a file written for a newer pk still loads. Validate at
 load. Write it whole if pk owns the file; splice it if the developer
 does.
 

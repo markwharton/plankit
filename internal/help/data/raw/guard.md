@@ -100,7 +100,7 @@ The `guard` section of `.pk.json`:
 - `guard.mode`: `block`, `ask`, or `off`; default `block`. A git mutation while a protected branch is checked out is denied, questioned, or ignored.
 - `guard.push`: `block`, `ask`, or `off`; default `block`. Any `git push`, on any branch, is denied, questioned, or ignored.
 
-An unknown key or a value outside these fails the whole file when it loads, with a message naming the key: `pk` commands exit 2, and each hook reports the message and takes no action until it is fixed. An absent key means its default. `pk status` reads the file back and reports the first problem.
+A value outside these fails the whole file when it loads, with a message naming the key: `pk` commands exit 2, and each hook reports the message and takes no action until it is fixed. An absent key means its default. A key this version of pk does not know is ignored, so a file that sets a newer version's key still loads. `pk status` reads the file back and reports the first problem.
 <!-- /generated: settings -->
 
 ## Flags

@@ -415,7 +415,7 @@
       "inlines": [
         {
           "type": "text",
-          "text": "An unknown key or a value outside these fails the whole file when it loads, with a message naming the key: "
+          "text": "A value outside these fails the whole file when it loads, with a message naming the key: "
         },
         {
           "type": "code",
@@ -423,7 +423,7 @@
         },
         {
           "type": "text",
-          "text": " commands exit 2, and each hook reports the message and takes no action until it is fixed. An absent key means its default. "
+          "text": " commands exit 2, and each hook reports the message and takes no action until it is fixed. An absent key means its default. A key this version of pk does not know is ignored, so a file that sets a newer version's key still loads. "
         },
         {
           "type": "code",

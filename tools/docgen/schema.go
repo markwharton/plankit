@@ -11,8 +11,9 @@ import (
 
 // The policy file's JSON Schema is a derived view: the structs give
 // every key and its type, the settings table gives enumerations,
-// defaults, and descriptions, and strict decoding is
-// additionalProperties false. It is written into the site as
+// defaults, and descriptions. additionalProperties false marks a key
+// pk does not know, so an editor shows a misspelt one; pk itself
+// ignores such a key at load. It is written into the site as
 // config.SchemaFile and served at config.SchemaURL.
 
 const schemaDraft = "https://json-schema.org/draft/2020-12/schema"
@@ -27,7 +28,7 @@ func buildSchema() map[string]any {
 	root["$schema"] = schemaDraft
 	root["$id"] = config.SchemaURL
 	root["title"] = config.FileName
-	root["description"] = "plankit's policy file. Every key is optional; an absent key means its default. Unknown keys are refused."
+	root["description"] = "plankit's policy file. Every key is optional; an absent key means its default. pk ignores a key it does not know; this schema marks one, so a misspelt key shows in an editor."
 	return root
 }
 

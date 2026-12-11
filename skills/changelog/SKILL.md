@@ -186,5 +186,5 @@ The `changelog` section of `.pk.json`:
 - `changelog.types`: a list of `{"type", "section", "hidden"}` rows; default the table under `pk help changelog`. Maps commit types to changelog sections; a hidden type is tracked and never listed; an empty list means the default table.
 - `changelog.versionFiles`: a list of `{"path", "type"}` rows; default none. JSON files whose root `version` field is stamped in place at release.
 
-An unknown key or a value outside these fails the whole file when it loads, with a message naming the key: `pk` commands exit 2, and each hook reports the message and takes no action until it is fixed. An absent key means its default. `pk status` reads the file back and reports the first problem.
+A value outside these fails the whole file when it loads, with a message naming the key: `pk` commands exit 2, and each hook reports the message and takes no action until it is fixed. An absent key means its default. A key this version of pk does not know is ignored, so a file that sets a newer version's key still loads. `pk status` reads the file back and reports the first problem.
 <!-- /generated: settings -->

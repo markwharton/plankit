@@ -61,12 +61,18 @@ func TestV1FileParsesUnchanged(t *testing.T) {
 	}
 }
 
-func TestUnknownKeyFailsLoudly(t *testing.T) {
+// A key this build does not know is ignored at every level, and the
+// keys it does know are read as usual: a file written for a newer pk
+// still loads.
+func TestAnUnknownKeyIsIgnored(t *testing.T) {
 	dir := t.TempDir()
-	write(t, dir, `{"guard": {"branchs": ["main"]}}`)
-	_, err := Load(dir)
-	if err == nil || !strings.Contains(err.Error(), "branchs") {
-		t.Fatalf("err = %v, want the typo named", err)
+	write(t, dir, `{"changelog": {"later": "x"}, "guard": {"later": ["x"], "mode": "ask"}, "later": {"x": 1}}`)
+	cfg, err := Load(dir)
+	if err != nil {
+		t.Fatalf("an unknown key failed the file: %v", err)
+	}
+	if cfg.Guard.Mode != ModeAsk {
+		t.Fatalf("a known key beside an unknown one was lost: %+v", cfg.Guard)
 	}
 }
 

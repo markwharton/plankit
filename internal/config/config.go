@@ -3,12 +3,13 @@
 // The schema is adopted from v1 unchanged, so existing repositories parse
 // as they are. Two behaviors are contractual: an absent file means
 // plankit is off (ErrNotConfigured, and every hook exits immediately),
-// and a present file is policy, so unknown keys and invalid modes fail
-// loudly instead of being ignored.
+// and a present file is policy, so an invalid value fails loudly
+// instead of being ignored. A key this build does not know is ignored:
+// the file may be written for a newer pk, and a build needs only the
+// keys it reads.
 package config
 
 import (
-	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -248,7 +249,9 @@ type PkConfig struct {
 func Path(root string) string { return filepath.Join(root, FileName) }
 
 // Load reads root/.pk.json. An absent file returns ErrNotConfigured; a
-// present file is decoded strictly and validated.
+// present file is decoded and validated. A key this build does not
+// know is ignored, so a file that sets a newer pk's key still loads
+// and the hooks keep acting on the keys they read.
 func Load(root string) (*PkConfig, error) {
 	data, err := os.ReadFile(Path(root))
 	if err != nil {
@@ -257,10 +260,8 @@ func Load(root string) (*PkConfig, error) {
 		}
 		return nil, fmt.Errorf("reading %s: %w", FileName, err)
 	}
-	dec := json.NewDecoder(bytes.NewReader(data))
-	dec.DisallowUnknownFields()
 	var cfg PkConfig
-	if err := dec.Decode(&cfg); err != nil {
+	if err := json.Unmarshal(data, &cfg); err != nil {
 		return nil, fmt.Errorf("parsing %s: %w", FileName, err)
 	}
 	if err := cfg.Validate(); err != nil {
