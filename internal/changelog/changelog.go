@@ -257,7 +257,7 @@ func run(ctx *cli.Context) error {
 	// be redirected; everything else in this command narrates on stderr.
 	if dryRun {
 		fmt.Fprint(ctx.Stdout, section)
-		return nil
+		return previewLinks(ctx, root, cfg)
 	}
 
 	// The tree was clean when this run began, so whatever a failed write
@@ -295,17 +295,21 @@ func writeRelease(ctx *cli.Context, root string, cfg *fullConfig, latestTag, nex
 		return err
 	}
 
-	repoURL := git.RepoURL(root)
 	changelogPath := filepath.Join(root, "CHANGELOG.md")
-	// Only a missing file starts a new changelog: one that is there and
-	// cannot be read is never treated as empty and written over.
-	existing, err := readFile(changelogPath)
-	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return fmt.Errorf("failed to read CHANGELOG.md: %v", err)
+	existing, err := readChangelog(changelogPath)
+	if err != nil {
+		return err
 	}
-	updated := insertSection(string(existing), section)
-	if repoURL != "" {
-		updated = appendRefLink(updated, fmt.Sprintf("[%s]: %s", nextTag, LinkTarget(repoURL, latestTag, nextTag)))
+	updated := insertSection(existing, section)
+	// Every link line is written in the configured form, the earlier
+	// releases' included, so the file never holds two forms.
+	if base := linkBase(root, cfg); base != "" {
+		var changed []linkChange
+		updated, changed = relink(updated, base)
+		if len(changed) > 0 {
+			msg.Sayf(ctx.Stderr, "Rewrote %d link line(s) in CHANGELOG.md", len(changed))
+		}
+		updated = appendRefLink(updated, refLink(base, latestTag, nextTag))
 	}
 	if err := writeFile(changelogPath, []byte(updated)); err != nil {
 		return fmt.Errorf("failed to write CHANGELOG.md: %v", err)
@@ -768,6 +772,116 @@ func insertSection(existing, section string) string {
 		existing += "\n"
 	}
 	return existing + "\n" + section
+}
+
+// readChangelog returns CHANGELOG.md's text, and "" when there is no
+// file. Only a missing file starts a new changelog: one that is there
+// and cannot be read is never treated as empty and written over.
+func readChangelog(path string) (string, error) {
+	existing, err := readFile(path)
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return "", fmt.Errorf("failed to read CHANGELOG.md: %v", err)
+	}
+	return string(existing), nil
+}
+
+// previewLinks is the dry run's account of the link lines: it says on
+// stderr which of the earlier releases' lines the release would
+// rewrite, each before and after, and writes nothing. The section on
+// stdout stays the whole artifact.
+func previewLinks(ctx *cli.Context, root string, cfg *fullConfig) error {
+	existing, err := readChangelog(filepath.Join(root, "CHANGELOG.md"))
+	if err != nil {
+		return err
+	}
+	base := linkBase(root, cfg)
+	if base == "" {
+		return nil
+	}
+	_, changed := relink(existing, base)
+	if len(changed) == 0 {
+		return nil
+	}
+	msg.Section(ctx.Stderr, fmt.Sprintf("%d link line(s) in CHANGELOG.md would change", len(changed)))
+	for _, c := range changed {
+		msg.Itemf(ctx.Stderr, "- %s", c.Old)
+		msg.Itemf(ctx.Stderr, "+ %s", c.New)
+	}
+	return nil
+}
+
+// relativeBase is what a link is written under in the relative form.
+// GitHub shows CHANGELOG.md at <repository>/blob/<ref>/CHANGELOG.md,
+// so two levels up from the file's page is the repository's address,
+// on whichever host shows the page.
+const relativeBase = "../.."
+
+// linkBase returns what the release links are written under: the
+// relative base, or origin's web address. It is "" in the origin form
+// when there is no origin, and then no link is written or rewritten.
+func linkBase(root string, cfg *fullConfig) string {
+	if cfg.Changelog.ResolvedLinks() == config.LinksRelative {
+		return relativeBase
+	}
+	return git.RepoURL(root)
+}
+
+// refLink writes a release's link line: the reference definition its
+// section heading resolves through.
+func refLink(base, prev, tag string) string {
+	return "[" + tag + "]: " + LinkTarget(base, prev, tag)
+}
+
+// parseRefLink reads a line refLink wrote back into its tags; prev is
+// "" for a first release. It reports false for any other line: a
+// definition whose label is not a version, whose target is another
+// shape or carries a title, or whose target ends at a tag other than
+// its label.
+func parseRefLink(line string) (prev, tag string, ok bool) {
+	label, target, found := strings.Cut(line, "]: ")
+	if !found || !strings.HasPrefix(label, "[") || strings.ContainsAny(target, " \t") {
+		return "", "", false
+	}
+	tag = label[1:]
+	if _, isVersion := version.ParseSemver(tag); !isVersion {
+		return "", "", false
+	}
+	if strings.HasSuffix(target, "/commits/"+tag) {
+		return "", tag, true
+	}
+	i := strings.LastIndex(target, "/compare/")
+	if i < 0 {
+		return "", "", false
+	}
+	prev, end, found := strings.Cut(target[i+len("/compare/"):], "...")
+	if _, isVersion := version.ParseSemver(prev); !found || !isVersion || end != tag {
+		return "", "", false
+	}
+	return prev, tag, true
+}
+
+// linkChange is one link line a release rewrites.
+type linkChange struct{ Old, New string }
+
+// relink writes every release's link line in content under base and
+// returns the new text with the lines that changed. A line that is
+// not a release's link, and a line already under base, stays byte for
+// byte; a rewritten line keeps its own ending.
+func relink(content, base string) (string, []linkChange) {
+	var changed []linkChange
+	lines := strings.SplitAfter(content, "\n")
+	for i, line := range lines {
+		body := strings.TrimSuffix(strings.TrimSuffix(line, "\n"), "\r")
+		prev, tag, ok := parseRefLink(body)
+		if !ok {
+			continue
+		}
+		if link := refLink(base, prev, tag); link != body {
+			changed = append(changed, linkChange{Old: body, New: link})
+			lines[i] = link + line[len(body):]
+		}
+	}
+	return strings.Join(lines, ""), changed
 }
 
 // LinkTarget returns the address a release's entry links to under

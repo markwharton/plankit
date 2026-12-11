@@ -469,6 +469,117 @@
     {
       "type": "heading",
       "level": 2,
+      "id": "links",
+      "inlines": [
+        {
+          "type": "text",
+          "text": "Links"
+        }
+      ]
+    },
+    {
+      "type": "para",
+      "inlines": [
+        {
+          "type": "text",
+          "text": "Each release's heading links to what the release changed: the compare from the previous tag to its own, or its tag's commits for a first release. "
+        },
+        {
+          "type": "code",
+          "text": "pk changelog"
+        },
+        {
+          "type": "text",
+          "text": " keeps one link line per release at the end of "
+        },
+        {
+          "type": "code",
+          "text": "CHANGELOG.md"
+        },
+        {
+          "type": "text",
+          "text": ", in the form "
+        },
+        {
+          "type": "code",
+          "text": "changelog.links"
+        },
+        {
+          "type": "text",
+          "text": " names:"
+        }
+      ]
+    },
+    {
+      "type": "codeblock",
+      "text": "origin    [v1.2.0]: https://github.com/acme/widgets/compare/v1.1.0...v1.2.0\nrelative  [v1.2.0]: ../../compare/v1.1.0...v1.2.0\n"
+    },
+    {
+      "type": "para",
+      "inlines": [
+        {
+          "type": "code",
+          "text": "origin"
+        },
+        {
+          "type": "text",
+          "text": ", the default, writes origin's web address. The link works wherever the file is read, for as long as the repository is at that address. "
+        },
+        {
+          "type": "code",
+          "text": "relative"
+        },
+        {
+          "type": "text",
+          "text": " names no host: the link is resolved by the page that shows the file, so it follows the repository to a new host or to a mirror."
+        }
+      ]
+    },
+    {
+      "type": "para",
+      "inlines": [
+        {
+          "type": "text",
+          "text": "A run that writes a release writes every release's link line in the configured form, the earlier releases' included. After "
+        },
+        {
+          "type": "code",
+          "text": "changelog.links"
+        },
+        {
+          "type": "text",
+          "text": " changes, or after origin moves in the "
+        },
+        {
+          "type": "code",
+          "text": "origin"
+        },
+        {
+          "type": "text",
+          "text": " form, the next release rewrites the earlier lines; "
+        },
+        {
+          "type": "code",
+          "text": "--dry-run"
+        },
+        {
+          "type": "text",
+          "text": " lists each of them on stderr, before and after, and the run says how many it rewrote. A line that is not a release's link is left as it is: a reference definition whose label is not a version, or whose target is not a compare or commits address ending at that version."
+        }
+      ]
+    },
+    {
+      "type": "para",
+      "inlines": [
+        {
+          "type": "text",
+          "text": "A relative link works on GitHub's page for the file, on the default branch, a tag, or a commit. It does not work on a branch whose name contains a slash, in a local preview of the file, in the raw view, or on a site built from the file."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
       "id": "flags",
       "inlines": [
         {
@@ -560,7 +671,7 @@
     },
     {
       "type": "codeblock",
-      "text": "\"changelog\": {\n  \"hooks\": {\n    \"postVersion\": \"\u003ccommand\u003e\",\n    \"preCommit\": \"\u003ccommand\u003e\"\n  },\n  \"showScope\": true | false,\n  \"types\": [{ \"hidden\": true | false, \"section\": \"\u003csection\u003e\", \"type\": \"\u003ctype\u003e\" }, ...],\n  \"versionFiles\": [{ \"path\": \"\u003cpath\u003e\", \"type\": \"json\" }, ...]\n}\n"
+      "text": "\"changelog\": {\n  \"hooks\": {\n    \"postVersion\": \"\u003ccommand\u003e\",\n    \"preCommit\": \"\u003ccommand\u003e\"\n  },\n  \"links\": \"origin\" | \"relative\",\n  \"showScope\": true | false,\n  \"types\": [{ \"hidden\": true | false, \"section\": \"\u003csection\u003e\", \"type\": \"\u003ctype\u003e\" }, ...],\n  \"versionFiles\": [{ \"path\": \"\u003cpath\u003e\", \"type\": \"json\" }, ...]\n}\n"
     },
     {
       "type": "list",
@@ -607,6 +718,45 @@
               {
                 "type": "text",
                 "text": "."
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "para",
+            "inlines": [
+              {
+                "type": "code",
+                "text": "changelog.links"
+              },
+              {
+                "type": "text",
+                "text": ": "
+              },
+              {
+                "type": "code",
+                "text": "origin"
+              },
+              {
+                "type": "text",
+                "text": " or "
+              },
+              {
+                "type": "code",
+                "text": "relative"
+              },
+              {
+                "type": "text",
+                "text": "; default "
+              },
+              {
+                "type": "code",
+                "text": "origin"
+              },
+              {
+                "type": "text",
+                "text": ". Each release's link in CHANGELOG.md is written under origin's web address, or as a path relative to the file, which names no host."
               }
             ]
           }

@@ -54,6 +54,16 @@ const (
 	DefaultPreserveMode  = ModeManual   // preserve.mode
 )
 
+// The forms changelog.links selects for each release's link in
+// CHANGELOG.md: under origin's web address, or as a path relative to
+// the file, which names no host.
+const (
+	LinksOrigin   = "origin"
+	LinksRelative = "relative"
+
+	DefaultChangelogLinks = LinksOrigin // changelog.links
+)
+
 // The values a mode setting takes. Each setting allows some of them
 // (the settings table says which); every reader of a mode compares
 // against these names, so a value is spelled once.
@@ -170,9 +180,18 @@ type ChangelogHooks struct {
 // holds it.
 type ChangelogConfig struct {
 	Hooks        ChangelogHooks `json:"hooks,omitempty"`
+	Links        string         `json:"links,omitempty"` // origin | relative
 	ShowScope    bool           `json:"showScope,omitempty"`
 	Types        []TypeConfig   `json:"types,omitempty"`
 	VersionFiles []VersionFile  `json:"versionFiles,omitempty"`
+}
+
+// ResolvedLinks returns changelog.links with the default applied.
+func (c ChangelogConfig) ResolvedLinks() string {
+	if c.Links == "" {
+		return DefaultChangelogLinks
+	}
+	return c.Links
 }
 
 // ResolvedTypes returns changelog.types, or the default table when the

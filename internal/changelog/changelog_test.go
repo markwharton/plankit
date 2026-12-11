@@ -872,3 +872,288 @@ func TestAFailedTagFetchWithOriginSilentIsRefused(t *testing.T) {
 		t.Fatal("a refused run committed")
 	}
 }
+
+// release runs pk changelog and tags the release it made, so the next
+// run measures from it. It returns the run's stderr.
+func release(t *testing.T, dir, tag string) string {
+	t.Helper()
+	code, _, errw := runCL(t, dir)
+	if code != cli.ExitOK {
+		t.Fatalf("releasing %s: exit %d: %s", tag, code, errw)
+	}
+	mustGit(t, dir, "tag", tag)
+	return errw
+}
+
+func readCL(t *testing.T, dir string) string {
+	t.Helper()
+	cl, err := os.ReadFile(filepath.Join(dir, "CHANGELOG.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(cl)
+}
+
+// linkLines returns CHANGELOG.md's reference definitions, in order.
+func linkLines(t *testing.T, dir string) []string {
+	t.Helper()
+	var out []string
+	for _, line := range strings.Split(readCL(t, dir), "\n") {
+		if refLinkDefRegex.MatchString(line) {
+			out = append(out, line)
+		}
+	}
+	return out
+}
+
+// setLinks commits a policy file whose changelog.links is form.
+func setLinks(t *testing.T, dir, form string) {
+	t.Helper()
+	cfg := config.Default("main")
+	cfg.Changelog.Links = form
+	if err := config.Write(dir, cfg); err != nil {
+		t.Fatal(err)
+	}
+	commit(t, dir, "chore: links are "+form)
+}
+
+func sameLines(t *testing.T, got, want []string) {
+	t.Helper()
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Fatalf("link lines:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+}
+
+func TestRelativeLinksNameNoHost(t *testing.T) {
+	dir := repo(t, func(c *config.PkConfig) { c.Changelog.Links = config.LinksRelative })
+	commit(t, dir, "feat: one")
+	release(t, dir, "v0.1.0")
+	commit(t, dir, "fix: two")
+	release(t, dir, "v0.1.1")
+	sameLines(t, linkLines(t, dir), []string{
+		"[v0.1.0]: ../../compare/v0.0.0...v0.1.0",
+		"[v0.1.1]: ../../compare/v0.1.0...v0.1.1",
+	})
+}
+
+func TestARelativeFirstReleaseLinksItsCommits(t *testing.T) {
+	dir := repo(t, func(c *config.PkConfig) { c.Changelog.Links = config.LinksRelative })
+	mustGit(t, dir, "tag", "-d", "v0.0.0")
+	mustGit(t, dir, "push", "-q", "--delete", "origin", "v0.0.0")
+	commit(t, dir, "feat: first feature")
+	release(t, dir, "v0.1.0")
+	sameLines(t, linkLines(t, dir), []string{"[v0.1.0]: ../../commits/v0.1.0"})
+}
+
+// A release writes every release's link line in the configured form,
+// the earlier ones included, in both directions; every other reference
+// definition is left as it was.
+func TestChangingTheFormRewritesEarlierLinkLines(t *testing.T) {
+	dir := repo(t, nil)
+	origin := git.RepoURL(dir)
+	commit(t, dir, "feat: one")
+	release(t, dir, "v0.1.0")
+	commit(t, dir, "fix: two")
+	release(t, dir, "v0.1.1")
+
+	byHand := []string{
+		"[Unreleased]: https://example.com/o/r/compare/v0.1.1...HEAD",
+		"[docs]: https://example.com/docs",
+		"[v9.9.9]: https://example.com/notes/v9.9.9",
+		"[v0.0.5]: https://example.com/o/r/compare/abc1234...v0.0.5",
+	}
+	writeF(t, dir, "CHANGELOG.md", readCL(t, dir)+strings.Join(byHand, "\n")+"\n")
+	mustGit(t, dir, "add", ".")
+	mustGit(t, dir, "commit", "-q", "-m", "docs: links by hand")
+
+	setLinks(t, dir, config.LinksRelative)
+	commit(t, dir, "feat: three")
+	errw := release(t, dir, "v0.2.0")
+	want := []string{
+		"[v0.1.0]: ../../compare/v0.0.0...v0.1.0",
+		"[v0.1.1]: ../../compare/v0.1.0...v0.1.1",
+	}
+	want = append(append(want, byHand...), "[v0.2.0]: ../../compare/v0.1.1...v0.2.0")
+	sameLines(t, linkLines(t, dir), want)
+	if !strings.Contains(errw, "Rewrote 2 link line(s) in CHANGELOG.md\n") {
+		t.Fatalf("the run must say how many lines it rewrote:\n%s", errw)
+	}
+
+	setLinks(t, dir, config.LinksOrigin)
+	commit(t, dir, "fix: four")
+	errw = release(t, dir, "v0.2.1")
+	want = []string{
+		"[v0.1.0]: " + origin + "/compare/v0.0.0...v0.1.0",
+		"[v0.1.1]: " + origin + "/compare/v0.1.0...v0.1.1",
+	}
+	want = append(append(want, byHand...),
+		"[v0.2.0]: "+origin+"/compare/v0.1.1...v0.2.0",
+		"[v0.2.1]: "+origin+"/compare/v0.2.0...v0.2.1")
+	sameLines(t, linkLines(t, dir), want)
+	if !strings.Contains(errw, "Rewrote 3 link line(s) in CHANGELOG.md\n") {
+		t.Fatalf("the run must say how many lines it rewrote:\n%s", errw)
+	}
+}
+
+// In the origin form the earlier lines follow origin: when it has
+// moved, the next release writes them under its new address.
+func TestAMovedOriginRewritesEarlierLinkLines(t *testing.T) {
+	dir := repo(t, nil)
+	was := git.RepoURL(dir)
+	commit(t, dir, "feat: one")
+	release(t, dir, "v0.1.0")
+
+	bare, err := git.Exec(dir, "remote", "get-url", "origin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	moved := filepath.Join(t.TempDir(), "moved.git")
+	mustGit(t, dir, "clone", "-q", "--bare", bare, moved)
+	mustGit(t, dir, "remote", "set-url", "origin", moved)
+	now := git.RepoURL(dir)
+	if now == was {
+		t.Fatal("setup: origin did not move")
+	}
+
+	commit(t, dir, "fix: two")
+	release(t, dir, "v0.1.1")
+	sameLines(t, linkLines(t, dir), []string{
+		"[v0.1.0]: " + now + "/compare/v0.0.0...v0.1.0",
+		"[v0.1.1]: " + now + "/compare/v0.1.0...v0.1.1",
+	})
+}
+
+// With nothing changed, a release adds its section and its line and
+// leaves every earlier byte of the file as it was.
+func TestAnUnchangedFormLeavesEarlierBytes(t *testing.T) {
+	dir := repo(t, nil)
+	commit(t, dir, "feat: one")
+	release(t, dir, "v0.1.0")
+	before := readCL(t, dir)
+	earlier := before[strings.Index(before, "## [v0.1.0]"):]
+
+	commit(t, dir, "fix: two")
+	errw := release(t, dir, "v0.1.1")
+	want := earlier + "[v0.1.1]: " + git.RepoURL(dir) + "/compare/v0.1.0...v0.1.1\n"
+	if after := readCL(t, dir); !strings.HasSuffix(after, want) {
+		t.Fatalf("the earlier release's bytes changed:\n%s\nwant it to end:\n%s", after, want)
+	}
+	if strings.Contains(errw, "Rewrote") {
+		t.Fatalf("nothing was rewritten, and the run said otherwise:\n%s", errw)
+	}
+}
+
+// The dry run's stdout is the section and nothing else; the link lines
+// the release would rewrite are narration, each before and after.
+func TestADryRunListsTheLinkLinesThatWouldChange(t *testing.T) {
+	fixedNow(t)
+	dir := repo(t, nil)
+	origin := git.RepoURL(dir)
+	commit(t, dir, "feat: one")
+	release(t, dir, "v0.1.0")
+	setLinks(t, dir, config.LinksRelative)
+	commit(t, dir, "feat: two")
+	before := readCL(t, dir)
+
+	code, out, errw := runCL(t, dir, "--dry-run")
+	if code != cli.ExitOK {
+		t.Fatalf("exit %d: %s", code, errw)
+	}
+	list := "1 link line(s) in CHANGELOG.md would change:\n" +
+		"  - [v0.1.0]: " + origin + "/compare/v0.0.0...v0.1.0\n" +
+		"  + [v0.1.0]: ../../compare/v0.0.0...v0.1.0\n"
+	if !strings.Contains(errw, list) {
+		t.Fatalf("stderr must list the line before and after:\n%s", errw)
+	}
+	if !strings.HasPrefix(out, "## [v0.2.0] - 2026-09-05") || strings.Contains(out, "v0.1.0") {
+		t.Fatalf("stdout must be the section alone:\n%s", out)
+	}
+	if readCL(t, dir) != before {
+		t.Fatal("a dry run changed CHANGELOG.md")
+	}
+	// The section the dry run printed is the one the release writes.
+	release(t, dir, "v0.2.0")
+	if !strings.Contains(readCL(t, dir), out) {
+		t.Fatalf("the release did not write the dry run's section:\n%s", out)
+	}
+}
+
+// The rewrite is part of the release commit, so --undo unwinds it.
+func TestUndoPutsRewrittenLinkLinesBack(t *testing.T) {
+	dir := repo(t, nil)
+	commit(t, dir, "feat: one")
+	release(t, dir, "v0.1.0")
+	before := linkLines(t, dir)
+	setLinks(t, dir, config.LinksRelative)
+	commit(t, dir, "feat: two")
+	if code, _, errw := runCL(t, dir); code != cli.ExitOK {
+		t.Fatalf("exit %d: %s", code, errw)
+	}
+	if got := linkLines(t, dir); got[0] != "[v0.1.0]: ../../compare/v0.0.0...v0.1.0" {
+		t.Fatalf("setup: the release did not rewrite the earlier line: %v", got)
+	}
+	if code, _, errw := runCL(t, dir, "--undo"); code != cli.ExitOK {
+		t.Fatalf("undo exit %d: %s", code, errw)
+	}
+	sameLines(t, linkLines(t, dir), before)
+}
+
+func TestAnUnknownLinkFormIsRefused(t *testing.T) {
+	dir := repo(t, nil)
+	commit(t, dir, "feat: one")
+	cfg := config.Default("main")
+	cfg.Changelog.Links = "none"
+	if err := config.Write(dir, cfg); err != nil {
+		t.Fatal(err)
+	}
+	code, _, errw := runCL(t, dir, "--dry-run")
+	if code != cli.ExitState || !strings.Contains(errw, `changelog.links: "none" is not one of [origin relative]`) {
+		t.Fatalf("code=%d errw=%q", code, errw)
+	}
+}
+
+// refLink and parseRefLink are one form: every line the writer makes,
+// the reader reads back to the same tags, and a line the writer could
+// not have made is not read as one.
+func TestLinkLinesReadBackAsWritten(t *testing.T) {
+	for _, base := range []string{relativeBase, "https://example.com/o/r"} {
+		for _, r := range [][2]string{{"", "v0.1.0"}, {"v0.1.0", "v0.2.0"}, {"v0.9.0", "v1.0.0"}} {
+			line := refLink(base, r[0], r[1])
+			prev, tag, ok := parseRefLink(line)
+			if !ok || prev != r[0] || tag != r[1] {
+				t.Errorf("parseRefLink(%q) = %q, %q, %v", line, prev, tag, ok)
+			}
+		}
+	}
+	for _, line := range []string{
+		"[Unreleased]: https://example.com/o/r/compare/v1.0.0...HEAD",
+		"[HEAD]: https://example.com/o/r/compare/v1.0.0...HEAD",
+		"[main]: https://example.com/o/r/commits/main",
+		"[docs]: https://example.com/docs",
+		"[v1.0.0]: https://example.com/notes/v1.0.0",
+		"[v1.0.0]:  https://example.com/o/r/commits/v1.0.0",
+		"[v1.0.0]: https://example.com/o/r/compare/abc1234...v1.0.0",
+		"[v1.0.0]: https://example.com/o/r/compare/v0.9.0...v1.0.1",
+		"[v1.0.0]: https://example.com/o/r/commits/v1.0.1",
+		`[v1.0.0]: https://example.com/o/r/compare/v0.9.0...v1.0.0 "the title"`,
+		"- [v1.0.0]: https://example.com/o/r/commits/v1.0.0",
+		"## [v1.0.0] - 2026-01-01",
+		"",
+	} {
+		if _, _, ok := parseRefLink(line); ok {
+			t.Errorf("parseRefLink(%q) read a line pk did not write", line)
+		}
+	}
+}
+
+func TestRelinkKeepsEachLinesEnding(t *testing.T) {
+	in := "# Changelog\r\n\r\n[v0.1.0]: https://example.com/o/r/commits/v0.1.0\r\n[v0.1.1]: https://example.com/o/r/compare/v0.1.0...v0.1.1"
+	want := "# Changelog\r\n\r\n[v0.1.0]: ../../commits/v0.1.0\r\n[v0.1.1]: ../../compare/v0.1.0...v0.1.1"
+	got, changed := relink(in, relativeBase)
+	if got != want || len(changed) != 2 {
+		t.Fatalf("relink = %q (%d changed), want %q", got, len(changed), want)
+	}
+	if again, changed := relink(got, relativeBase); again != got || len(changed) != 0 {
+		t.Fatalf("a second relink changed %d line(s)", len(changed))
+	}
+}
