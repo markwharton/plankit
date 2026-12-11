@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [v1.11.0] - 2026-12-11
+
+### Added
+
+- changelog.links selects the form of the links (8ff4468)
+- pk status names the keys it does not know (ee09f76)
+
+### Fixed
+
+- a key pk does not know is ignored (78006a3)
+
+### Changed
+
+- one function gives a release's link address (672725c)
+
+### Documentation
+
+- release notes for v1.11.0 (88cfb21)
+
+### Maintenance
+
+- validate the plugin without --strict (b7d7519)
+
 ## [v1.10.5] - 2026-12-04
 
 ### Documentation
@@ -1552,3 +1575,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 [v1.10.3]: https://github.com/markwharton/plankit/compare/v1.10.2...v1.10.3
 [v1.10.4]: https://github.com/markwharton/plankit/compare/v1.10.3...v1.10.4
 [v1.10.5]: https://github.com/markwharton/plankit/compare/v1.10.4...v1.10.5
+[v1.11.0]: https://github.com/markwharton/plankit/compare/v1.10.5...v1.11.0

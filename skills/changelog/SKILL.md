@@ -112,6 +112,38 @@ origin's tags and says so, `Read origin's tags without fetching: latest
 is v1.2.0`, and when that tag is on a commit the clone does not have,
 it stops and gives the same hint.
 
+## Links
+
+Each release's heading links to what the release changed: the compare
+from the previous tag to its own, or its tag's commits for a first
+release. `pk changelog` keeps one link line per release at the end of
+`CHANGELOG.md`, in the form `changelog.links` names:
+
+```
+origin    [v1.2.0]: https://github.com/acme/widgets/compare/v1.1.0...v1.2.0
+relative  [v1.2.0]: ../../compare/v1.1.0...v1.2.0
+```
+
+`origin`, the default, writes origin's web address. The link works
+wherever the file is read, for as long as the repository is at that
+address. `relative` names no host: the link is resolved by the page
+that shows the file, so it follows the repository to a new host or to
+a mirror.
+
+A run that writes a release writes every release's link line in the
+configured form, the earlier releases' included. After `changelog.links`
+changes, or after origin moves in the `origin` form, the next release
+rewrites the earlier lines; `--dry-run` lists each of them on stderr,
+before and after, and the run says how many it rewrote. A line that is
+not a release's link is left as it is: a reference definition whose
+label is not a version, or whose target is not a compare or commits
+address ending at that version.
+
+A relative link works on GitHub's page for the file, on the default
+branch, a tag, or a commit. It does not work on a branch whose name
+contains a slash, in a local preview of the file, in the raw view, or
+on a site built from the file.
+
 ## Flags
 
 <!-- generated: flags -->
@@ -140,6 +172,7 @@ The `changelog` section of `.pk.json`:
     "postVersion": "<command>",
     "preCommit": "<command>"
   },
+  "links": "origin" | "relative",
   "showScope": true | false,
   "types": [{ "hidden": true | false, "section": "<section>", "type": "<type>" }, ...],
   "versionFiles": [{ "path": "<path>", "type": "json" }, ...]
@@ -148,9 +181,10 @@ The `changelog` section of `.pk.json`:
 
 - `changelog.hooks.postVersion`: a shell command; default none. Runs after the version files are stamped and before CHANGELOG.md is written, with `$VERSION`.
 - `changelog.hooks.preCommit`: a shell command; default none. Runs before the release commit, with `$VERSION`.
+- `changelog.links`: `origin` or `relative`; default `origin`. Each release's link in CHANGELOG.md is written under origin's web address, or as a path relative to the file, which names no host.
 - `changelog.showScope`: `true` or `false`; default `false`. Includes each commit's scope in its changelog entry.
 - `changelog.types`: a list of `{"type", "section", "hidden"}` rows; default the table under `pk help changelog`. Maps commit types to changelog sections; a hidden type is tracked and never listed; an empty list means the default table.
 - `changelog.versionFiles`: a list of `{"path", "type"}` rows; default none. JSON files whose root `version` field is stamped in place at release.
 
-An unknown key or a value outside these fails the whole file when it loads, with a message naming the key: `pk` commands exit 2, and each hook reports the message and takes no action until it is fixed. An absent key means its default. `pk status` reads the file back and reports the first problem.
+A value outside these fails the whole file when it loads, with a message naming the key: `pk` commands exit 2, and each hook reports the message and takes no action until it is fixed. An absent key means its default. A key this version of pk does not know is ignored, so a file that sets a newer version's key still loads; `pk status` names each one, so a misspelt key is seen. `pk status` also reads the file back and reports the first problem.
 <!-- /generated: settings -->
