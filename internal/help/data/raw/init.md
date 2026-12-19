@@ -105,7 +105,7 @@ each hook fires twice, once from the entries and once from the plugin.
   --no-commit
         Leave .pk.json and .claude/settings.json uncommitted
   --push
-        Push the release branch, the tag, and the working branch to origin
+        Push the release branch and the working branch to origin
   --release <value>
         Release branch to guard (default: the branch currently checked out)
 ```

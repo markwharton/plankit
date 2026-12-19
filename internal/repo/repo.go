@@ -29,7 +29,7 @@ var InitCmd = &cli.Command{
 		{Name: "dry-run", Type: cli.BoolFlag, Usage: "Preview without making any changes"},
 		cli.FormatFlag,
 		{Name: "no-commit", Type: cli.BoolFlag, Usage: "Leave .pk.json and .claude/settings.json uncommitted"},
-		{Name: "push", Type: cli.BoolFlag, Usage: "Push the release branch, the tag, and the working branch to origin"},
+		{Name: "push", Type: cli.BoolFlag, Usage: "Push the release branch and the working branch to origin"},
 		{Name: "release", Type: cli.StringFlag, Usage: "Release branch to guard (default: the branch currently checked out)"},
 	},
 	Run: runInit,
