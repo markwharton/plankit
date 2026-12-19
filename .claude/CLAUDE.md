@@ -38,15 +38,16 @@ go test -run TestName ./internal/<pkg>   # single test
   dependencies. Markdown parsing (goldmark) lives in `tools/docgen`,
   a separate module that runs at build time only.
 - Binary: `pk`, single entrypoint at `cmd/pk/main.go`; commands are
-  registered in `commands()` there.
+  registered in `registry.Commands()` (`internal/registry`).
 - Version injected via ldflags; a dev build reports the VCS commit.
 - CLI flags use `--kebab-case` (e.g., `--dry-run`, `--project-dir`).
 
 ### The plugin is the repository
 
-- `skills/` is the documentation source: one topic per command plus the
-  `plankit` overview. docgen compiles them into IR for `pk help`; the
-  plugin ships the same files verbatim. Skills mirror commands 1:1 and
+- `skills/` is the documentation source: one topic per command, plus
+  the document pages (the `plankit` overview and `craft`). docgen
+  compiles them into IR for `pk help`; the plugin ships the same files
+  verbatim. Command pages mirror commands 1:1 and
   `cmd/pk/main_test.go` enforces it.
 - `.claude-plugin/` holds plugin.json and marketplace.json (the repo is
   its own marketplace). `hooks/hooks.json` wires brief, guard, protect,
@@ -152,7 +153,7 @@ the change.
 - **Don't rewrite history between `pk changelog` and `pk release`.**
   Changelog records commit SHAs; release publishes them.
 - **A minor or major release has release notes.** Before shipping one,
-  commit `docs/notes/<version>.md` with `version`, `date`, and `title`
+  commit `docs/notes/v<version>.md` with `version`, `date`, and `title`
   frontmatter and the notes as prose; `pk changelog --dry-run` gives
   the version. The site renders notes whose tag exists;
   `make site-preview` renders them all for a local look. Patch
