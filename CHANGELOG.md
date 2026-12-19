@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [v1.11.1] - 2026-12-20
+
+### Fixed
+
+- the --push help no longer names a tag (4076777)
+
+### Documentation
+
+- the page no longer points at pk's source (98e6905)
+
+### Maintenance
+
+- CLAUDE.md matches the code on the registry, the notes path, and craft (83f6304)
+- CLAUDE.md states the critical rules without capitals (74883c1)
+
 ## [v1.11.0] - 2026-12-11
 
 ### Added
@@ -1576,3 +1591,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 [v1.10.4]: https://github.com/markwharton/plankit/compare/v1.10.3...v1.10.4
 [v1.10.5]: https://github.com/markwharton/plankit/compare/v1.10.4...v1.10.5
 [v1.11.0]: https://github.com/markwharton/plankit/compare/v1.10.5...v1.11.0
+[v1.11.1]: https://github.com/markwharton/plankit/compare/v1.11.0...v1.11.1
