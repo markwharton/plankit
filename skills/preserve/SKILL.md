@@ -33,7 +33,9 @@ filename and commit message.
 Identical plan bytes are never preserved twice; a duplicate reports
 the existing file. A plan is preserved once it is committed: a file a
 failed commit left behind is committed by the next run, and a plans
-directory that git ignores is refused. A plan shorter than `minPlanSize` bytes is not preserved (`grep minPlanSize internal/preserve/preserve.go`).
+directory that git ignores is refused. A plan shorter than the minimum
+size is not preserved; a typed run names the plan's size and the
+minimum.
 With nothing pending, or a plan that short, a typed run says so and
 the hook declines in silence, because its stdout is the response
 envelope. A preserve that fails, a commit git refuses for example, is
